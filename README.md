@@ -114,6 +114,8 @@ missing task/route, and `500` for server/database errors.
 
 ## Database schema/seed reference
 
+An importable reference is available at [`database/schema.sql`](database/schema.sql).
+
 The implementation expects this minimum `repairdb` shape:
 
 ```sql
