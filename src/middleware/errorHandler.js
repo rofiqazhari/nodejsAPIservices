@@ -2,9 +2,8 @@ const { HttpError } = require('../utils/errors');
 
 function notFoundHandler(req, res) {
   res.status(404).json({
-    response_status: 'error',
+    code: 404,
     status: 'error',
-    response_message: 'Route not found',
     message: 'Route not found',
   });
 }
@@ -30,10 +29,9 @@ function errorHandler(error, req, res, next) {
   if (statusCode === 500) message = 'Internal server error';
 
   res.status(validationError ? 400 : statusCode).json({
-    response_status: 'error',
+    code: validationError ? 400 : statusCode,
     status: 'error',
-    response_message: message,
-    message,
+    message: message,
   });
 }
 
