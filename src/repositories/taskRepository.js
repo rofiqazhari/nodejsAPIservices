@@ -10,7 +10,7 @@ class TaskRepository {
               l.namaLokasi AS Lokasi, ic.namaKategori AS Kategori,
               ir.isiPelaporan, ir.status
        FROM issues_report ir
-       LEFT JOIN users u ON u.idUser = ir.idUser
+       LEFT JOIN users u ON u.idUser = ir.userPelaporan
        LEFT JOIN locations l ON l.idLokasi = ir.idLokasi
        LEFT JOIN issues_category ic ON ic.idKategori = ir.idKategori
        WHERE ir.tglPelaporan >= ? AND ir.tglPelaporan <= ? AND ir.status = ?
@@ -27,7 +27,7 @@ class TaskRepository {
               l.namaLokasi AS Lokasi, ic.namaKategori AS Kategori,
               ir.isiPelaporan, ir.status
        FROM issues_report ir
-       LEFT JOIN users u ON u.idUser = ir.idUser
+       LEFT JOIN users u ON u.idUser = ir.userPelaporan
        LEFT JOIN locations l ON l.idLokasi = ir.idLokasi
        LEFT JOIN issues_category ic ON ic.idKategori = ir.idKategori
        WHERE ir.idPelaporan = ?`,

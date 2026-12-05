@@ -138,7 +138,7 @@ CREATE TABLE issues_category (
 CREATE TABLE issues_report (
   idPelaporan INT PRIMARY KEY AUTO_INCREMENT,
   tglPelaporan DATETIME NOT NULL,
-  idUser INT,
+  userPelaporan INT,
   idLokasi INT,
   idKategori INT,
   isiPelaporan TEXT,

@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS assets (
 CREATE TABLE IF NOT EXISTS issues_report (
   idPelaporan INT PRIMARY KEY AUTO_INCREMENT,
   tglPelaporan DATETIME NOT NULL,
-  idUser INT,
+  userPelaporan INT,
   idLokasi INT,
   idKategori INT,
   isiPelaporan TEXT,
