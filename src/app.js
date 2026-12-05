@@ -15,6 +15,11 @@ function createApp(overrides = {}) {
   const service = overrides.service || new TaskService(repository);
   const controller = overrides.controller || new TaskController(service);
 
+  app.use((req, res, next) => {
+    console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
+    next();
+  });
+
   app.use(createTaskRouter(controller));
   app.use(notFoundHandler);
   app.use(errorHandler);
@@ -22,3 +27,4 @@ function createApp(overrides = {}) {
 }
 
 module.exports = { createApp };
+

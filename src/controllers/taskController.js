@@ -1,11 +1,9 @@
 function successEnvelope(res, statusCode, message, data) {
   return res.status(statusCode).json({
-    response_status: 'success',
+    code: 200,
     status: 'success',
-    response_message: message,
-    message,
-    response_data: data,
-    data,
+    message: message,
+    data: data,
   });
 }
 

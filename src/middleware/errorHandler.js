@@ -28,10 +28,26 @@ function errorHandler(error, req, res, next) {
 
   if (statusCode === 500) message = 'Internal server error';
 
+  // Log error details untuk debugging
+  console.error(`[${new Date().toISOString()}] Error:`, {
+    statusCode,
+    message,
+    errorName: error.name,
+    errorMessage: error.message,
+    stack: error.stack,
+  });
+
   res.status(validationError ? 400 : statusCode).json({
     code: validationError ? 400 : statusCode,
     status: 'error',
     message: message,
+    ...(process.env.NODE_ENV === 'development' && { 
+      debug: {
+        errorName: error.name,
+        errorMessage: error.message,
+        stack: error.stack,
+      }
+    }),
   });
 }
 
