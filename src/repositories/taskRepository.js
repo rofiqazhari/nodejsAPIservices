@@ -8,11 +8,14 @@ class TaskRepository {
       `SELECT ir.idPelaporan, ir.tglPelaporan,
               u.namaUser AS Pelapor, u.bagianUser AS Bagian,
               l.namaLokasi AS Lokasi, ic.namaKategori AS Kategori,
-              ir.isiPelaporan, ir.status
+              ir.isiPelaporan, ir.hasilPerbaikan, ir.tglPerbaikan,ir.estimasiProses, ir.status,
+              technician.namaTeknisi AS Teknisi, assets.namaAset AS Aset
        FROM issues_report ir
        LEFT JOIN users u ON u.idUser = ir.userPelaporan
        LEFT JOIN locations l ON l.idLokasi = ir.idLokasi
        LEFT JOIN issues_category ic ON ic.idKategori = ir.idKategori
+       LEFT JOIN technician ON technician.idTeknisi = ir.idTeknisi
+       LEFT JOIN assets ON assets.idAset = ir.idAset
        WHERE ir.tglPelaporan >= ? AND ir.tglPelaporan <= ? AND ir.status = ?
        ORDER BY ir.tglPelaporan DESC`,
       [start, end, statusNumber],
@@ -25,10 +28,13 @@ class TaskRepository {
       `SELECT ir.idPelaporan, ir.tglPelaporan,
               u.namaUser AS Pelapor, u.bagianUser AS Bagian,
               l.namaLokasi AS Lokasi, ic.namaKategori AS Kategori,
-              ir.isiPelaporan, ir.status
+              ir.isiPelaporan, ir.hasilPerbaikan, ir.tglPerbaikan,ir.estimasiProses, ir.status,
+              technician.namaTeknisi AS Teknisi, assets.namaAset AS Aset
        FROM issues_report ir
        LEFT JOIN users u ON u.idUser = ir.userPelaporan
        LEFT JOIN locations l ON l.idLokasi = ir.idLokasi
+       LEFT JOIN technician ON technician.idTeknisi = ir.idTeknisi
+       LEFT JOIN assets ON assets.idAset = ir.idAset
        LEFT JOIN issues_category ic ON ic.idKategori = ir.idKategori
        WHERE ir.idPelaporan = ?`,
       [id],
