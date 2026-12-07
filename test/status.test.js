@@ -27,3 +27,21 @@ test('validates task IDs and date ranges', async () => {
   assert.deepEqual(result, [{ idPelaporan: 7, status: 'proses' }]);
   await assert.rejects(() => service.detail('abc'), /positive integer/);
 });
+
+test('uses 404 for empty task lists and 422 for update business rules', async () => {
+  const service = new TaskService({
+    listByDateAndStatus: async () => [],
+    updateStatus: async () => 1,
+    findById: async () => null,
+  });
+
+  await assert.rejects(
+    () => service.list('2026-01-01', '2026-01-31', 'proses'),
+    (error) => error.statusCode === 404
+      && error.message === 'Daftar tugas tidak ditemukan',
+  );
+  await assert.rejects(
+    () => service.updateStatusProses(7),
+    (error) => error.statusCode === 422,
+  );
+});

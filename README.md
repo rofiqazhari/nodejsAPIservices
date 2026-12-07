@@ -44,18 +44,23 @@ curl "http://localhost:3000/task_list/2026-01-01/2026-01-31/proses"
 Sample list response:
 
 ```json
-[
-  {
-    "idPelaporan": 7,
-    "tglPelaporan": "2026-01-15T08:30:00.000Z",
-    "Pelapor": "Budi",
-    "Bagian": "IT",
-    "Lokasi": "Gedung A",
-    "Kategori": "Jaringan",
-    "isiPelaporan": "Internet tidak dapat digunakan",
-    "status": "proses"
-  }
-]
+{
+  "code": 200,
+  "status": "success",
+  "message": "Daftar tugas ditemukan",
+  "data": [
+    {
+      "idPelaporan": 7,
+      "tglPelaporan": "2026-01-15T08:30:00.000Z",
+      "Pelapor": "Budi",
+      "Bagian": "IT",
+      "Lokasi": "Gedung A",
+      "Kategori": "Jaringan",
+      "isiPelaporan": "Internet tidak dapat digunakan",
+      "status": "proses"
+    }
+  ]
+}
 ```
 
 ### Task detail
@@ -96,7 +101,7 @@ curl -X PUT "http://localhost:3000/task/update_status_selesai" \
   -d '{"idPelaporan": 7}'
 ```
 
-Update endpoints return both alias fields for compatibility:
+Update endpoints return a response envelope:
 
 ```json
 {
@@ -110,7 +115,8 @@ Update endpoints return both alias fields for compatibility:
 ```
 
 HTTP status codes are `200` for success, `400` for invalid input, `404` for a
-missing task/route, and `500` for server/database errors.
+missing task/route, `422` for business-rule failures, and `500` for
+server/database errors. Update endpoints return `201` for successful updates.
 
 ## Database schema/seed reference
 

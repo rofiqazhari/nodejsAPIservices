@@ -1,6 +1,6 @@
 function successEnvelope(res, statusCode, message, data) {
   return res.status(statusCode).json({
-    code: 200,
+    code: statusCode,
     status: 'success',
     message: message,
     data: data,
@@ -19,7 +19,7 @@ class TaskController {
         req.params.tgl2,
         req.params.status,
       );
-      res.status(200).json(data);
+      return successEnvelope(res, 200, 'Daftar tugas ditemukan', data);
     } catch (error) {
       next(error);
     }
@@ -28,7 +28,7 @@ class TaskController {
   detail = async (req, res, next) => {
     try {
       const data = await this.service.detail(req.params.id);
-      res.status(200).json(data);
+      return successEnvelope(res, 200, 'Detail tugas ditemukan', data);
     } catch (error) {
       next(error);
     }
@@ -41,8 +41,13 @@ class TaskController {
         ?? req.params?.idPelaporan
         ?? req.body?.id
         ?? req.query?.id;
-      const data = await this.service.updateStatusProses(id);
-      return successEnvelope(res, 200, 'Task status updated to proses', data);
+      const estimate = req.body?.estimasiProses
+        ?? req.body?.estimasi_waktu_proses
+        ?? req.body?.estimasi
+        ?? req.query?.estimasiProses
+        ?? req.query?.estimasi;
+      const data = await this.service.updateStatusProses(id, estimate);
+      return successEnvelope(res, 201, 'Sukses update status proses', data);
     } catch (error) {
       next(error);
     }
@@ -56,8 +61,14 @@ class TaskController {
         ?? req.body?.id
         ?? req.query?.id;
       const result = req.body?.hasilPerbaikan ?? req.body?.hasil_perbaikan;
-      const data = await this.service.updateResult(id, result);
-      return successEnvelope(res, 200, 'Repair result updated', data);
+      const cost = req.body?.biayaPerbaikan
+        ?? req.body?.biaya_perbaikan
+        ?? req.body?.biaya;
+      const costLimit = req.body?.batasBiaya
+        ?? req.body?.batas_biaya
+        ?? req.body?.batas;
+      const data = await this.service.updateResult(id, result, cost, costLimit);
+      return successEnvelope(res, 201, 'Sukses update hasil perbaikan', data);
     } catch (error) {
       next(error);
     }
@@ -71,7 +82,7 @@ class TaskController {
         ?? req.body?.id
         ?? req.query?.id;
       const data = await this.service.updateStatusSelesai(id);
-      return successEnvelope(res, 200, 'Task status updated to selesai', data);
+      return successEnvelope(res, 201, 'Sukses update status selesai', data);
     } catch (error) {
       next(error);
     }

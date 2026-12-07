@@ -42,5 +42,7 @@ CREATE TABLE IF NOT EXISTS issues_report (
   isiPelaporan TEXT,
   status TINYINT NOT NULL DEFAULT 0,
   hasilPerbaikan TEXT,
+  estimasiProses VARCHAR(255) NULL,
+  biayaPerbaikan DECIMAL(15,2) NULL,
   tglPerbaikan DATETIME NULL
 );

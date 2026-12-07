@@ -23,28 +23,41 @@ class TaskService {
       : endText;
 
     const rows = await this.repository.listByDateAndStatus(start, end, statusNumber);
+    if (!rows || rows.length === 0) throw new HttpError(404, 'Daftar tugas tidak ditemukan');
     return rows.map((row) => ({ ...row, status: statusToLabel(row.status) }));
   }
 
   async detail(idValue) {
     const id = requiredId(idValue);
     const task = await this.repository.findById(id);
-    if (!task) throw new HttpError(404, 'Task not found');
+    if (!task) throw new HttpError(404, 'Detail tugas tidak ditemukan');
     return { ...task, status: statusToLabel(task.status) };
   }
 
-  async updateStatusProses(idValue) {
+  async updateStatusProses(idValue, estimateValue) {
     const id = requiredId(idValue);
-    const affectedRows = await this.repository.updateStatus(id, 1);
+    if (typeof estimateValue !== 'string' || estimateValue.trim() === '') {
+      throw new HttpError(422, 'Gagal update, silakan lengkapi isian estimasi waktu proses');
+    }
+    const affectedRows = await this.repository.updateStatus(id, 1, estimateValue.trim());
     if (!affectedRows) throw new HttpError(404, 'Task not found');
     const task = await this.repository.findById(id);
     return task ? { ...task, status: statusToLabel(task.status) } : { idPelaporan: id, status: 'proses' };
   }
 
-  async updateResult(idValue, resultValue) {
+  async updateResult(idValue, resultValue, costValue, costLimitValue) {
     const id = requiredId(idValue);
     const result = requiredResult(resultValue);
-    const affectedRows = await this.repository.updateResult(id, result);
+    if (costValue !== undefined && costValue !== null && costValue !== '') {
+      const cost = Number(costValue);
+      const limit = costLimitValue === undefined || costLimitValue === null || costLimitValue === ''
+        ? Number.POSITIVE_INFINITY
+        : Number(costLimitValue);
+      if (!Number.isFinite(cost) || cost < 0 || !Number.isFinite(limit) || limit < 0 || cost > limit) {
+        throw new HttpError(422, 'Gagal update hasil perbaikan, biaya melebihi batas');
+      }
+    }
+    const affectedRows = await this.repository.updateResult(id, result, costValue);
     if (!affectedRows) throw new HttpError(404, 'Task not found');
     const task = await this.repository.findById(id);
     return {
@@ -56,6 +69,11 @@ class TaskService {
 
   async updateStatusSelesai(idValue) {
     const id = requiredId(idValue);
+    const currentTask = await this.repository.findById(id);
+    if (!currentTask) throw new HttpError(404, 'Task not found');
+    if (Number(currentTask.status) !== 1 && currentTask.status !== 'proses') {
+      throw new HttpError(422, 'Gagal update status selesai, jika status task belum proses');
+    }
     const affectedRows = await this.repository.complete(id);
     if (!affectedRows) throw new HttpError(404, 'Task not found');
     const task = await this.repository.findById(id);

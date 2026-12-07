@@ -9,7 +9,7 @@ class TaskRepository {
               u.namaUser AS Pelapor, u.bagianUser AS Bagian,
               l.namaLokasi AS Lokasi, ic.namaKategori AS Kategori,
               ir.isiPelaporan, ir.hasilPerbaikan, ir.tglPerbaikan,ir.estimasiProses, ir.status,
-              technician.namaTeknisi AS Teknisi, assets.namaAset AS Aset
+              technician.namaTeknisi AS Teknisi, assets.namaAset AS Aset, assets.limitBiayaRepair AS batasBiaya
        FROM issues_report ir
        LEFT JOIN users u ON u.idUser = ir.userPelaporan
        LEFT JOIN locations l ON l.idLokasi = ir.idLokasi
@@ -29,7 +29,7 @@ class TaskRepository {
               u.namaUser AS Pelapor, u.bagianUser AS Bagian,
               l.namaLokasi AS Lokasi, ic.namaKategori AS Kategori,
               ir.isiPelaporan, ir.hasilPerbaikan, ir.tglPerbaikan,ir.estimasiProses, ir.status,
-              technician.namaTeknisi AS Teknisi, assets.namaAset AS Aset
+              technician.namaTeknisi AS Teknisi, assets.namaAset AS Aset, assets.limitBiayaRepair AS batasBiaya
        FROM issues_report ir
        LEFT JOIN users u ON u.idUser = ir.userPelaporan
        LEFT JOIN locations l ON l.idLokasi = ir.idLokasi
@@ -42,21 +42,29 @@ class TaskRepository {
     return rows[0] || null;
   }
 
-  async updateStatus(id, statusNumber) {
+  async updateStatus(id, statusNumber, estimate) {
     const [result] = await this.pool.execute(
-      'UPDATE issues_report SET status = ? WHERE idPelaporan = ?',
-      [statusNumber, id],
+      'UPDATE issues_report SET status = ?, estimasiProses = COALESCE(?, estimasiProses) WHERE idPelaporan = ?',
+      [statusNumber, estimate ?? null, id],
     );
     return result.affectedRows;
   }
 
-  async updateResult(id, hasilPerbaikan) {
-    const [result] = await this.pool.execute(
-      `UPDATE issues_report
-       SET hasilPerbaikan = ?, tglPerbaikan = CURRENT_TIMESTAMP
-       WHERE idPelaporan = ?`,
-      [hasilPerbaikan, id],
-    );
+  async updateResult(id, hasilPerbaikan, biayaPerbaikan) {
+    const costProvided = biayaPerbaikan !== undefined
+      && biayaPerbaikan !== null
+      && biayaPerbaikan !== '';
+    const sql = costProvided
+      ? `UPDATE issues_report
+         SET hasilPerbaikan = ?, biayaPerbaikan = ?, tglPerbaikan = CURRENT_TIMESTAMP
+         WHERE idPelaporan = ?`
+      : `UPDATE issues_report
+         SET hasilPerbaikan = ?, tglPerbaikan = CURRENT_TIMESTAMP
+         WHERE idPelaporan = ?`;
+    const params = costProvided
+      ? [hasilPerbaikan, Number(biayaPerbaikan), id]
+      : [hasilPerbaikan, id];
+    const [result] = await this.pool.execute(sql, params);
     return result.affectedRows;
   }
 
