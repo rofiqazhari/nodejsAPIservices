@@ -45,16 +45,23 @@ class TaskService {
     return task ? { ...task, status: statusToLabel(task.status) } : { idPelaporan: id, status: 'proses' };
   }
 
-  async updateResult(idValue, resultValue, costValue, costLimitValue) {
+  async updateResult(idValue, resultValue, costValue) {
     const id = requiredId(idValue);
     const result = requiredResult(resultValue);
+    const currentTask = await this.repository.findById(id);
+    if (!currentTask) throw new HttpError(404, 'Task not found');
+
     if (costValue !== undefined && costValue !== null && costValue !== '') {
       const cost = Number(costValue);
-      const limit = costLimitValue === undefined || costLimitValue === null || costLimitValue === ''
-        ? Number.POSITIVE_INFINITY
-        : Number(costLimitValue);
-      if (!Number.isFinite(cost) || cost < 0 || !Number.isFinite(limit) || limit < 0 || cost > limit) {
-        throw new HttpError(422, 'Gagal update hasil perbaikan, biaya melebihi batas');
+      const limit = Number(currentTask.batasBiaya);
+      if (!Number.isFinite(limit) || limit < 0) {
+        throw new HttpError(422, 'Gagal update hasil perbaikan, batas biaya aset tidak valid');
+      }
+      if (!Number.isFinite(cost) || cost < 0 || cost > limit) {
+        throw new HttpError(
+          422,
+          `Gagal update hasil perbaikan, biaya melebihi batas (batas biaya: ${limit})`,
+        );
       }
     }
     const affectedRows = await this.repository.updateResult(id, result, costValue);

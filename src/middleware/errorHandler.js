@@ -41,13 +41,6 @@ function errorHandler(error, req, res, next) {
     status: 'error',
     message: message,
     data: null,
-    ...(process.env.NODE_ENV === 'development' && { 
-      debug: {
-        errorName: error.name,
-        errorMessage: error.message,
-        stack: error.stack,
-      }
-    }),
   });
 }
 

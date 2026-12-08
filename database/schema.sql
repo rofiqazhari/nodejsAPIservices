@@ -30,7 +30,8 @@ CREATE TABLE IF NOT EXISTS assets_category (
 CREATE TABLE IF NOT EXISTS assets (
   idAset INT PRIMARY KEY,
   namaAset VARCHAR(255) NOT NULL,
-  idKategoriAset INT
+  idKategoriAset INT,
+  limitBiayaRepair DECIMAL(15,2) NULL
 );
 
 CREATE TABLE IF NOT EXISTS issues_report (
@@ -39,6 +40,7 @@ CREATE TABLE IF NOT EXISTS issues_report (
   userPelaporan INT,
   idLokasi INT,
   idKategori INT,
+  idAset INT,
   isiPelaporan TEXT,
   status TINYINT NOT NULL DEFAULT 0,
   hasilPerbaikan TEXT,

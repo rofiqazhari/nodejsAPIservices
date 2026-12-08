@@ -92,6 +92,8 @@ curl -X PUT "http://localhost:3000/task/update_hasil" \
 ```
 
 `hasil_perbaikan` is accepted as an alias.
+`batasBiaya` tidak perlu dikirim manual; batas biaya otomatis diambil dari
+`assets.limitBiayaRepair` berdasarkan aset pada task.
 
 ### Set status to complete
 
