@@ -8,7 +8,7 @@ class TaskRepository {
       `SELECT ir.idPelaporan, ir.tglPelaporan,
               u.namaUser AS Pelapor, u.bagianUser AS Bagian,
               l.namaLokasi AS Lokasi, ic.namaKategori AS Kategori,
-              ir.isiPelaporan, ir.hasilPerbaikan, ir.tglPerbaikan,ir.estimasiProses, ir.status,
+              ir.isiPelaporan, ir.hasilPerbaikan, ir.tglPerbaikan,ir.estimasiProses, ir.status, ir.tglProses, ir.tglSelesai,
               technician.namaTeknisi AS Teknisi, assets.namaAset AS Aset, assets.limitBiayaRepair AS batasBiaya
        FROM issues_report ir
        LEFT JOIN users u ON u.idUser = ir.userPelaporan
@@ -28,7 +28,7 @@ class TaskRepository {
       `SELECT ir.idPelaporan, ir.tglPelaporan,
               u.namaUser AS Pelapor, u.bagianUser AS Bagian,
               l.namaLokasi AS Lokasi, ic.namaKategori AS Kategori,
-              ir.isiPelaporan, ir.hasilPerbaikan, ir.tglPerbaikan,ir.estimasiProses, ir.status,
+              ir.isiPelaporan, ir.hasilPerbaikan, ir.tglPerbaikan,ir.estimasiProses, ir.status, ir.tglProses, ir.tglSelesai,
               technician.namaTeknisi AS Teknisi, assets.namaAset AS Aset, assets.limitBiayaRepair AS batasBiaya
        FROM issues_report ir
        LEFT JOIN users u ON u.idUser = ir.userPelaporan
@@ -44,7 +44,11 @@ class TaskRepository {
 
   async updateStatus(id, statusNumber, estimate) {
     const [result] = await this.pool.execute(
-      'UPDATE issues_report SET status = ?, estimasiProses = COALESCE(?, estimasiProses) WHERE idPelaporan = ?',
+      `UPDATE issues_report
+       SET status = ?,
+           estimasiProses = COALESCE(?, estimasiProses),
+           tglProses = CURRENT_TIMESTAMP
+       WHERE idPelaporan = ?`,
       [statusNumber, estimate ?? null, id],
     );
     return result.affectedRows;
@@ -72,7 +76,7 @@ class TaskRepository {
     const [result] = await this.pool.execute(
       `UPDATE issues_report
        SET status = 2,
-           tglPerbaikan = COALESCE(tglPerbaikan, CURRENT_TIMESTAMP)
+           tglSelesai = CURRENT_TIMESTAMP
        WHERE idPelaporan = ?`,
       [id],
     );
