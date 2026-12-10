@@ -1,6 +1,7 @@
 require('dotenv').config();
 
-const { createApp } = require('./app');
+const appModule = require('./app');
+const createApp = appModule.createApp || (() => appModule);
 
 const port = Number(process.env.PORT || 3000);
 const app = createApp();
